@@ -1,0 +1,116 @@
+import java.util.Random;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+
+        boolean continueProgram = false;
+        double balance = 1000;
+        double bet = 0;
+        String[] rows;
+        String continueProgramStringOperator;
+
+       do {
+
+           System.out.println("\n************\nSLOT MACHINE\n************");
+           System.out.printf("Your balance is $%.2f\n", balance);
+
+           System.out.print("How much of a bet would you like to place? ");
+           bet = validateDouble(bet, input);
+
+           if (bet > balance) {
+               System.out.println("You can't bet more than your balance.");
+               bet = 0;
+               continue;
+           }
+           balance -= bet;
+
+           System.out.printf("Your balance is $%.2f\n", balance);
+           System.out.println("Spinning...");
+
+           rows = spinRow();
+           printRow(rows);
+           bet = getPayout(rows, bet);
+           balance += bet;
+           System.out.printf("Your balance is $%.2f\n", balance);
+
+           if (balance == 0) {
+               System.out.println("You can't play anymore because you ran out of money.");
+               break;
+           }
+
+           System.out.println("Would you like to go again? (yes/no)");
+           continueProgramStringOperator = input.nextLine().toLowerCase();
+
+           continueProgram = continueProgramStringOperator.contains("yes");
+
+       } while ((continueProgram));
+
+
+        System.out.println("Goodbye!");
+
+    }
+    static double validateDouble(double number, Scanner input) {
+
+        boolean validDouble;
+        do {
+            if (input.hasNextDouble()) {
+                number = input.nextInt();
+                input.nextLine();
+                if (number < 0) {
+                    System.out.println("Please enter a valid number.");
+                    input.nextLine();
+                    validDouble = false;
+                } else {
+                    validDouble = true;
+                }
+            } else {
+                System.out.println("Please enter a valid number.");
+                input.nextLine();
+                validDouble = false;
+            }
+        } while (!validDouble);
+
+        return number;
+    }
+    static String[] spinRow() {
+
+        Random random = new Random();
+        String[] symbolsAvailable = {"\uD83D\uDD14", "\uD83C\uDF4E", "\uD83C\uDF49", "\uD83C\uDF4B", "⭐"};
+        String[] emojis = new String[3];
+
+        for (int i = 0; i < 3; i++) {
+
+            emojis[i] = symbolsAvailable[random.nextInt(5)];
+
+        }
+
+        return emojis;
+    }
+    static void printRow(String[] rows) {
+
+        System.out.println(String.join(" | ", rows));
+
+    }
+    static double getPayout(String[] row, double bet) {
+
+        if (row[1].equals(row[2])
+            || row[1].equals(row[0]))
+        {
+            System.out.println("You won!");
+            switch (row[1]) {
+                case "\uD83D\uDD14": bet *= 2; break;
+                case "\uD83C\uDF4E": bet *= 3; break;
+                case "\uD83C\uDF49": bet *= 4; break;
+                case "\uD83C\uDF4B": bet *= 5; break;
+                default: bet *= 5; break;
+            }
+
+        } else {
+            System.out.println("You lost sorry :(");
+            bet = 0;
+        }
+        return bet;
+    }
+}
